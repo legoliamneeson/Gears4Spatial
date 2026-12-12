@@ -1,0 +1,5 @@
+__pycache__/
+gears4-spatial-logs/
+build/
+releases/
+*.log

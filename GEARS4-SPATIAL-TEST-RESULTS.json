@@ -1,0 +1,86 @@
+{
+  "version": "0.1-prototype",
+  "game_build": "Gears 4 UWP 14.4.0.2",
+  "timestamp": "0x5d155372",
+  "image_size": "0xab7cc00",
+  "created_utc": "2026-11-02T18:43:04.813193+00:00",
+  "dll_sha256": "806e21e6e0500e7f2d24fc2a96a1f6962cb1d8bc2baa7f1504acac95d766607d",
+  "baseline": {
+    "source_channels": 8,
+    "sample_rate": 48000,
+    "source_count_observed": 1,
+    "submit_calls_in_8_seconds": 370,
+    "matrix_updates_in_8_seconds": 0,
+    "channel_config": "0x63f108",
+    "mastering_mask": "0x63f"
+  },
+  "uwp_spatial_capability_query": {
+    "hresult": "0x00000000",
+    "static_mask": 794622,
+    "dynamic_objects": 20
+  },
+  "isolated_native_test": {
+    "hresult": "0x00000000",
+    "coverage": [
+      "12-channel float XAudio2 source",
+      "all 12 source channels captured",
+      "temporary settings restoration",
+      "native fallback retains height inputs",
+      "fallback folded-signal overload limiter",
+      "passthrough when spatial output disabled"
+    ]
+  },
+  "package_lookup": "passed",
+  "activation_manager_creation_without_launch": "passed",
+  "python_syntax": "passed",
+  "live_12_channel_gameplay_test": "passed",
+  "correct_height_placement": "User reports audible height/surround; individual source positions not instrumentally verified",
+  "whole_mix_effect_compatibility": "Audibly complete in tested campaign scene; all effect paths not audited",
+  "sustained_stability": "unverified",
+  "installed_native_launcher_read_only_check": "passed",
+  "campaign_test": {
+    "result": "passed",
+    "start_utc": "2026-11-02T18:47:57.471931+00:00",
+    "end_utc": "2026-11-02T18:48:51.726324+00:00",
+    "deltas": {
+      "tap_frames": 2604000,
+      "render_frames": 2604000,
+      "underruns": 0,
+      "overflow_frames": 0,
+      "clipped_samples": 0
+    },
+    "last_status": {
+      "version": "gears4-0.1-prototype",
+      "installed": true,
+      "enabled": true,
+      "spatial_active": true,
+      "last_hresult": "0x00000000",
+      "stream_hresult": "0x00000000",
+      "sink_inits": 1,
+      "sink_result": 1,
+      "captured_sources": 1,
+      "tap_frames": 9922080,
+      "render_frames": 11483520,
+      "underruns": 3254,
+      "overflow_frames": 0,
+      "clipped_samples": 0,
+      "queued_frames": 480,
+      "peaks": [
+        0.942027,
+        0.942052,
+        0.419721,
+        0.697675,
+        0.942098,
+        0.942024,
+        0.942056,
+        0.942012,
+        0.941976,
+        0.834824,
+        0.423285,
+        0.346166
+      ]
+    },
+    "user_confirmed": "Campaign gameplay audible; soundbar recognizes Dolby Atmos",
+    "subjective_completeness_and_height_placement": "User confirmed: Complete and clean, with audible height/surround"
+  }
+}
