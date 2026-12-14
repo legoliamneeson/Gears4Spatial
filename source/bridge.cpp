@@ -114,6 +114,7 @@ extern "C" __declspec(dllexport) int BridgeArm(){
     std::lock_guard lock(control);
     if(installed||output.running)return HRESULT_FROM_WIN32(ERROR_BUSY);
     BridgeHeartbeat();
+    output.mix.Load(false);
     if(!output.Start()){lastError=output.status.load();return output.status.load();}
     BridgeHeartbeat();
     HRESULT hr=Install();lastError=hr;
@@ -126,10 +127,16 @@ extern "C" __declspec(dllexport) int BridgeStop(){
     std::lock_guard lock(control);enabled=false;output.Stop();return 0;
 }
 extern "C" __declspec(dllexport) const char* BridgeStatus(){
-    static thread_local char result[2048];
+    static thread_local char result[49152];
     std::snprintf(result,sizeof(result),"{\"version\":\"gears4-0.1-prototype\",\"installed\":%s,\"enabled\":%s,\"spatial_active\":%s,\"last_hresult\":\"0x%08lx\",\"stream_hresult\":\"0x%08lx\",\"sink_inits\":%llu,\"sink_result\":%d,\"captured_sources\":%llu,\"tap_frames\":%llu,\"render_frames\":%llu,\"underruns\":%llu,\"overflow_frames\":%llu,\"clipped_samples\":%llu,\"queued_frames\":%llu,\"peaks\":[%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f]}",
         installed?"true":"false",enabled?"true":"false",output.active?"true":"false",static_cast<unsigned long>(lastError.load()),static_cast<unsigned long>(output.status.load()),sinkInits.load(),sinkResult.load(),capturedSources.load(),tapFrames.load(),output.frames.load(),output.underruns.load(),output.ring.overflows.load(),output.clipped.load(),output.ring.Queued(),
         output.peak[0].load(),output.peak[1].load(),output.peak[2].load(),output.peak[3].load(),output.peak[4].load(),output.peak[5].load(),output.peak[6].load(),output.peak[7].load(),output.peak[8].load(),output.peak[9].load(),output.peak[10].load(),output.peak[11].load());
+    size_t end=std::strlen(result);
+    if(end)std::snprintf(result+end-1,sizeof(result)-end+1,",\"limited_frames\":%llu}",output.limitedFrames.load());
+    if(output.mix.diagnostics){
+        end=std::strlen(result);
+        output.diagnostics.Append(result+end-1,sizeof(result)-end+1);
+    }
     return result;
 }
 extern "C" __declspec(dllexport) int BridgeSelfTest(){

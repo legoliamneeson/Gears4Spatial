@@ -15,7 +15,7 @@ import frida
 from process_lifetime import GameExitGuard,GameExited,bounded_call,clean_exit
 
 ROOT=Path(__file__).resolve().parent
-DLL_SHA256='806e21e6e0500e7f2d24fc2a96a1f6962cb1d8bc2baa7f1504acac95d766607d'
+DLL_SHA256='a871eb6f47deeccbe2766c7abe521d7226bdc67a30158a93863fa9bb1f74dea9'
 guard=None
 
 class GUID(C.Structure):
@@ -129,7 +129,11 @@ def main():
     logs=ROOT/'gears4-spatial-logs';logs.mkdir(exist_ok=True)
     path=logs/(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S')+'.jsonl')
     with path.open('w',encoding='utf-8',buffering=1) as log:
+        diagnostic_session=False
         def record(value):
+            nonlocal diagnostic_session
+            if (value.get('status') or {}).get('audio_windows'):
+                diagnostic_session=True
             value['time_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat();log.write(json.dumps(value)+'\n')
         try:
             pid=activate(info['aumid']);guard=GameExitGuard(pid,expected_name='GearGame.exe')
@@ -174,6 +178,13 @@ def main():
                 try:bounded_call(session.detach,2)
                 except Exception:pass
             kernel.CloseHandle.argtypes=[W.HANDLE];kernel.CloseHandle(mutex)
+            if diagnostic_session:
+                try:
+                    log.flush()
+                    from audio_report import write_report
+                    write_report(path)
+                except Exception as exc:
+                    record({'phase':'report_warning','message':str(exc)})
 
 if __name__=='__main__':
     code=0

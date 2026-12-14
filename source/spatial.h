@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <algorithm>
 #include <cmath>
+#include "mix_controls.h"
+#include "diagnostics.h"
 
 constexpr unsigned Channels = 12;
 // PCM order: FL FR FC LFE BL BR SL SR TFL TFR TBL TBR.
@@ -17,10 +19,12 @@ struct AudioRing {
     std::atomic<uint64_t> overflows{0},peakQueued{0};
     uint64_t Queued() const noexcept {auto r=read.load(std::memory_order_acquire);return written.load(std::memory_order_acquire)-r;}
     void Push(const float* p, unsigned frames, bool silent) noexcept;
-    unsigned Pop(float* p, unsigned frames) noexcept;
+    unsigned Pop(float* p, unsigned frames, unsigned* depth=nullptr) noexcept;
     void Discard() noexcept;
 };
 struct SpatialOutput {
+    MixSettings mix;
+    AudioDiagnostics diagnostics;
     AudioRing ring;
     std::atomic<bool> running{false}, active{false};
     std::atomic<DWORD> heartbeat{0};
@@ -146,7 +150,7 @@ inline std::array<float,Channels> ImmersiveMatrix(const float* original,float x,
 // Fast attack / 100 ms release, without adding a lookahead buffer.
 struct LinkedLimiter {
     double gain=1.;
-    uint64_t Process(float* block,unsigned frames) noexcept {
+    uint64_t Process(float* block,unsigned frames,float ceiling=.98f,float* const* extra=nullptr,unsigned count=0) noexcept {
         uint64_t limited=0;
         constexpr double release=.00020831163; // 1-exp(-1/(48000*.1))
         for(unsigned f=0;f<frames;f++){
@@ -155,10 +159,12 @@ struct LinkedLimiter {
                 auto& v=block[f*Channels+c];if(!std::isfinite(v))v=0;
                 largest=std::max(largest,std::abs(v));
             }
-            const float target=largest>.98f?.98f/largest:1.f;
+            for(unsigned i=0;i<count;i++)if(extra[i])largest=std::max(largest,std::abs(extra[i][f]));
+            const float target=largest>ceiling?ceiling/largest:1.f;
             gain=target<gain?target:gain+(target-gain)*release;
             if(target==1.f&&gain>.999999)gain=1.;
             if(gain<.99999f)limited++;
+            for(unsigned i=0;i<count;i++)if(extra[i])extra[i][f]*=static_cast<float>(gain);
             for(unsigned c=0;c<Channels;c++)block[f*Channels+c]*=static_cast<float>(gain);
         }
         return limited;

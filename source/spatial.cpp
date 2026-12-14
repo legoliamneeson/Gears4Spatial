@@ -18,8 +18,9 @@ void AudioRing::Push(const float* p,unsigned n,bool silent) noexcept {
     auto queued=w+n-r,previous=peakQueued.load(std::memory_order_relaxed);
     if(queued>previous)peakQueued.store(queued,std::memory_order_relaxed);
 }
-unsigned AudioRing::Pop(float* p,unsigned n) noexcept {
+unsigned AudioRing::Pop(float* p,unsigned n,unsigned* depth) noexcept {
     auto r=read.load(std::memory_order_relaxed),w=written.load(std::memory_order_acquire);
+    if(depth)*depth=static_cast<unsigned>(w-r);
     // Preserve queued audio. The old shortcut silently discarded part of
     // a line after a scheduling stall once the queue exceeded 4096 frames.
     unsigned available=static_cast<unsigned>(std::min<uint64_t>(n,w-r));
@@ -63,6 +64,7 @@ void SpatialOutput::Run(){
         // Preallocate; no allocations in the render loop.
         std::vector<float> block(8192*Channels);
         LinkedLimiter limiter;
+        BedProcessor bed;
         status=S_OK;active=true;heartbeat=GetTickCount();
         HRESULT result=S_OK;
         while(running){
@@ -72,8 +74,11 @@ void SpatialOutput::Run(){
             UINT32 dynamic=0,n=0;
             hr=stream->BeginUpdatingAudioObjects(&dynamic,&n);if(FAILED(hr)){result=hr;break;}
             if(n>8192){stream->EndUpdatingAudioObjects();result=E_UNEXPECTED;break;}
-            unsigned got=ring.Pop(block.data(),n);inputFrames+=got;if(got<n)underruns++;
-            limitedFrames+=limiter.Process(block.data(),n);
+            unsigned depth=0;
+            unsigned got=ring.Pop(block.data(),n,&depth);inputFrames+=got;if(got<n)underruns++;
+            if(mix.diagnostics)diagnostics.Observe(block.data(),n,got,depth,ring.overflows.load());
+            bed.Process(block.data(),n,mix);
+            if(mix.limiter)limitedFrames+=limiter.Process(block.data(),n,mix.ceiling);
             bool failed=false;
             for(unsigned c=0;c<Channels;c++){
                 BYTE* bytes=nullptr;UINT32 count=0;

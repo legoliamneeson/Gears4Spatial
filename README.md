@@ -1,5 +1,7 @@
 # Gears 4 Spatial 0.1 â€” experimental UWP prototype
 
+**[Audio-only preview guide](Audio-Guide.md)** covers portable setup, rollback, diagnostics and mix controls. The older release instructions follow below.
+
 **Status: initial single-player campaign test passed on the test PC.** This prototype supports the inspected **Gears of War 4 UWP 14.4.0.2** build. It is separate from the Gears Reloaded mod.
 
 The live baseline trace showed Wwise delivering one pre-mixed **8-channel / 48 kHz** stream to XAudio2. The Reloaded source-voice hook cannot recover individual sound positions from that stream. This prototype instead requests a **7.1.4 / 12-channel configuration while Wwise initializes**, then captures that mix through a Windows spatial-audio stream. The test captured the full 12-channel source with all four height channels active. The user reported Atmos, complete clean audio and audible height/surround. Individual source placement and all campaign/effect paths are not exhaustively verified.
