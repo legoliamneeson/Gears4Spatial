@@ -3,3 +3,4 @@ gears4-spatial-logs/
 build/
 releases/
 *.log
+/runtime/

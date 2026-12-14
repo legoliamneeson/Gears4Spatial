@@ -6,7 +6,7 @@ The live baseline trace showed Wwise delivering one pre-mixed **8-channel / 48 k
 
 ## Quick start
 
-See [requirements](#requirements-on-another-pc) before launching. Use Windows x64, the supported UWP game build, Python 3.13 x64 with Frida 17.25.1, and Dolby Atmos for home theater. Headphones and stereo endpoints are unsupported.
+See [requirements](#requirements-on-another-pc) before launching. Use Windows x64, the supported UWP game build, and Dolby Atmos for home theater. Headphones and stereo endpoints are unsupported.
 
 ## Run
 
@@ -34,17 +34,14 @@ The native bridge stays resident until game exit so XAudio2 never calls unloaded
 ## Requirements on another PC
 
 - 64-bit Windows 10/11, with the same **Gears 4 UWP 14.4.0.2** package installed for the signed-in Windows user.
-- **64-bit Python 3.13**, including pip, Tcl/Tk and the Python Launcher, plus **Frida 17.25.1**. They are not bundled.
+- The launcher checks for a private Python runtime first. See the setup instructions below. Download ReShade separately if you want graphics support.
 - Dolby Access configured for **Dolby Atmos for home theater**. This prototype currently requires the native mastering endpoint to expose **8 channels, mask 0x63f, at 48 kHz**; it has not been generalized to headphone/stereo endpoints.
 - A writable mod folder readable by the UWP process. If an arbitrary extracted location cannot be loaded by the app, use a suitable per-user package-data location or a folder already configured for ReShade UWP. Do not take ownership of WindowsApps or change its permissions.
 
-On a new PC, open **Command Prompt**, not PowerShell, and run:
+### Python setup
 
-```bat
-winget install --id Python.Python.3.13 --exact --architecture x64 --scope user --source winget --silent --accept-package-agreements --accept-source-agreements && "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" -m pip install frida==17.25.1
-```
+With Python 3.13 x64, pip and the Python Launcher installed, run `pwsh -File prepare-runtime.ps1` in the repository root. This downloads and verifies Python 3.13.17 and Frida 17.25.1 in a local `runtime` folder. Keep that folder beside the EXE for offline use. The script does not download ReShade. Without the runtime folder, the launcher falls back to registered Python 3.13 with Frida 17.25.1 installed.
 
-If Python 3.13 is already installed, run `py -3.13 -m pip install frida==17.25.1`. WinGet is provided by [Microsoft App Installer](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Extract every file together; this is an application folder with external prerequisites, not a self-contained runtime.
 
 ## Evidence and limits
 
@@ -68,5 +65,5 @@ cmake -S source -B build -A x64
 cmake --build build --config Release
 ```
 
-The launcher checks the supplied DLL against its recorded SHA-256. A local rebuild may differ. MinHook is bundled under its [BSD license](source/vendor/minhook/LICENSE.txt). The game, ReShade, Python, Frida and Dolby software are separate.
+The launcher checks the supplied DLL against its recorded SHA-256. A local rebuild may differ. MinHook is bundled under its [BSD license](source/vendor/minhook/LICENSE.txt). The game and Dolby software are separate downloads.
 
