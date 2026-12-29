@@ -1,14 +1,20 @@
-# Gears 4 Spatial 0.1 â€” experimental UWP prototype
+# Gears 4 Spatial 0.2 — Dolby Atmos 7.1.4 Bridge for UWP
 
-**[Audio-only preview guide](Audio-Guide.md)** covers portable setup, rollback, diagnostics and mix controls. The older release instructions follow below.
+**[Audio-only preview guide](Audio-Guide.md)** covers portable setup, rollback, diagnostics, live mix controls, and Home Theater / Headphones modes.
 
-**Status: initial single-player campaign test passed on the test PC.** This prototype supports the inspected **Gears of War 4 UWP 14.4.0.2** build. It is separate from the Gears Reloaded mod.
+**Status: single-player campaign verified on Gears of War 4 UWP 14.4.0.2.** Supports **Dolby Atmos for Home Theater** and **Dolby Atmos for Headphones** (as well as 5.1/7.1 endpoints with Spatial Sound enabled). It is separate from the Gears Reloaded mod.
+
+### What's New in v0.2.0
+- **Dolby Atmos for Headphones & 5.1/7.1 Endpoint Support (`OutputMode=Auto | HomeTheater | Headphones`):** Accepts 2-channel, 6-channel, and 8-channel 48 kHz mastering voices with ITU-R BS.775 fallback downmix matrices; automatically detects DAfH and disables synthesized `HeightAmbience`/`CenterFill` while preserving Wwise's native 7.1.4 bed.
+- **Automatic Device & Stream Invalidation Recovery:** Automatically recovers from `AUDCLNT_E_DEVICE_INVALIDATED` / `SPTLAUDCLNT_E_RESOURCES_INVALIDATED` (HDMI handshakes, device switches) while seamlessly falling back to the native downmix during reconnect, plus `IsActive()` checks and clean `SetEndOfStream` teardown.
+- **Click-Free Priming, Underrun Decay & Bounded-Latency Recovery:** 20 ms startup cushion, exponential tail decay + 64-sample fade-in on underruns, silent-gap queue trimming, and 64-sample crossfaded catch-up after loading/alt-tab stalls.
+- **Upgraded DSP & Live INI Hot-Reload:** 2nd-order Butterworth 320 Hz HPF for `HeightAmbience`, SSE FTZ/DAZ denormal protection, C1-continuous safety clipping above `LinkedLimiter`, optional `BedGainDb`/`CenterGainDb`/`LfeGainDb` trims, and ~600 ms click-free live `SpatialAudio.ini` hot-reload.
 
 The live baseline trace showed Wwise delivering one pre-mixed **8-channel / 48 kHz** stream to XAudio2. The Reloaded source-voice hook cannot recover individual sound positions from that stream. This prototype instead requests a **7.1.4 / 12-channel configuration while Wwise initializes**, then captures that mix through a Windows spatial-audio stream. The test captured the full 12-channel source with all four height channels active. The user reported Atmos, complete clean audio and audible height/surround. Individual source placement and all campaign/effect paths are not exhaustively verified.
 
 ## Quick start
 
-See [requirements](#requirements-on-another-pc) before launching. Use Windows x64, the supported UWP game build, and Dolby Atmos for home theater. Headphones and stereo endpoints are unsupported.
+See [requirements](#requirements-on-another-pc) before launching. Use Windows x64, the supported UWP game build, and Dolby Atmos for Home Theater or Dolby Atmos for Headphones.
 
 ## Run
 
@@ -37,7 +43,7 @@ The native bridge stays resident until game exit so XAudio2 never calls unloaded
 
 - 64-bit Windows 10/11, with the same **Gears 4 UWP 14.4.0.2** package installed for the signed-in Windows user.
 - The launcher checks for a private Python runtime first. See the setup instructions below. Download ReShade separately if you want graphics support.
-- Dolby Access configured for **Dolby Atmos for home theater**. This prototype currently requires the native mastering endpoint to expose **8 channels, mask 0x63f, at 48 kHz**; it has not been generalized to headphone/stereo endpoints.
+- Dolby Access configured for **Dolby Atmos for Home Theater** or **Dolby Atmos for Headphones** (48 kHz mastering endpoint in 2ch, 6ch, or 8ch).
 - A writable mod folder readable by the UWP process. If an arbitrary extracted location cannot be loaded by the app, use a suitable per-user package-data location or a folder already configured for ReShade UWP. Do not take ownership of WindowsApps or change its permissions.
 
 ### Python setup

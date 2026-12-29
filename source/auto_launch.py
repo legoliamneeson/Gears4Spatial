@@ -1,4 +1,4 @@
-"""Experimental Gears 4 UWP 14.4.0.2 launcher and 7.1.4 feasibility test."""
+﻿"""Experimental Gears 4 UWP 14.4.0.2 launcher and 7.1.4 feasibility test."""
 import argparse
 import ctypes as C
 from ctypes import wintypes as W
@@ -15,7 +15,7 @@ import frida
 from process_lifetime import GameExitGuard,GameExited,bounded_call,clean_exit
 
 ROOT=Path(__file__).resolve().parent
-DLL_SHA256='a871eb6f47deeccbe2766c7abe521d7226bdc67a30158a93863fa9bb1f74dea9'
+DLL_SHA256='12db12a874ef82170db2ee9b302e0b23e73ddb15a9ee0c7c099343d61a26d824'
 guard=None
 
 class GUID(C.Structure):
@@ -111,7 +111,7 @@ def main():
     parser.add_argument('--no-reshade',action='store_true')
     parser.add_argument('--seconds',type=int,default=0)
     args=parser.parse_args()
-    if not 0<=args.seconds<=86400:raise RuntimeError('Duration must be 0–86400 seconds.')
+    if not 0<=args.seconds<=86400:raise RuntimeError('Duration must be 0â€“86400 seconds.')
     info=package_info()
     device=frida.get_local_device()
     matches=[p for p in device.enumerate_processes() if p.name.lower()=='geargame.exe']
